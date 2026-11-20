@@ -5,12 +5,11 @@
  * eliminate modulo bias (the uneven distribution you get from `byte % charsetLen`
  * when the charset size doesn't divide 256 evenly).
  *
- * Isomorphic: uses the Web Crypto `crypto.getRandomValues`, available as a global
- * in browsers, Node.js 18+ and edge runtimes. No imports, no dependencies.
+ * Uses global Web Crypto `crypto.getRandomValues` when the runtime provides it.
+ * No imports and no runtime dependencies.
  *
- * Why not `Math.random()`: V8's `Math.random()` is a fast but *predictable* PRNG
- * (xorshift128+). An attacker who observes a few outputs can reconstruct the state
- * and predict the rest — unsafe for tokens, invite codes, passwords or share IDs.
+ * Uses Web Crypto rather than `Math.random()`. Applications still choose suitable
+ * lengths and alphabets and provide collision handling and access controls.
  */
 
 /** A–Z a–z 0–9 (62 chars). */
@@ -23,9 +22,9 @@ export const UPPER_CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const LOWER_CODE = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 /**
- * Generate a cryptographically secure random string of `length` characters from
- * `chars` (default: unambiguous alphanumeric). Each character is drawn with equal
- * probability via rejection sampling.
+ * Generate `length` code units from `chars` (default: unambiguous alphanumeric).
+ * Rejection sampling gives equal probability to alphabet positions. Custom
+ * alphabets should contain distinct single-code-unit characters; not enforced here.
  *
  * @throws RangeError if length is negative or chars has fewer than 2 / more than 256 characters.
  */

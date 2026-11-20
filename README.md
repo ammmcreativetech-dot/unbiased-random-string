@@ -1,58 +1,47 @@
 # unbiased-random-string
 
-> Cryptographically secure random strings with **rejection sampling** — no modulo bias, no dependencies, works the same in the browser, Node.js and edge runtimes.
+Web Crypto random-string helpers using rejection sampling, with built-in alphabets and TypeScript declarations. The source has no runtime dependencies.
 
-![types](https://img.shields.io/badge/types-included-blue)
-![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![license](https://img.shields.io/badge/license-MIT-green)
-![isomorphic](https://img.shields.io/badge/runtime-browser%20%C2%B7%20node%20%C2%B7%20edge-blue)
+## Build and use this repository
 
-Two subtle bugs hide in most hand-rolled token generators:
+The exact npm name is not currently a published distribution of this project. The manifest is private. Build the source checkout:
 
-1. **`Math.random()` is predictable.** V8's PRNG (xorshift128+) can be reconstructed from a few outputs — so `Math.random()`-based passwords, invite codes and share IDs are guessable.
-2. **`byte % charsetLen` is biased.** When the charset size doesn't divide 256 evenly (e.g. 62 or 36 chars), the lower characters appear slightly more often. Over millions of codes that's a real, exploitable skew.
-
-`unbiased-random-string` fixes both: it draws from the Web Crypto CSPRNG (`crypto.getRandomValues`) and uses **rejection sampling** so every character is equally likely.
-
-```bash
-npm install unbiased-random-string
+```sh
+git clone https://github.com/ammmcreativetech-dot/unbiased-random-string.git
+cd unbiased-random-string
+npm install --ignore-scripts
+npm test
 ```
 
-## Usage
+In a runtime with global Web Crypto available:
 
-```ts
-import { randomString, randomId, randomCode, UNAMBIGUOUS, ALPHANUMERIC } from 'unbiased-random-string';
+```js
+import {randomString, randomId, randomCode, ALPHANUMERIC} from './dist/index.js';
 
-randomId();                    // "Xk7Qp2mZ9rLa"  — 12-char alphanumeric (~71 bits)
-randomId(21);                  // longer id
-randomCode();                  // "K7P2QM"        — 6-char human-typable code (no 0/O, 1/l/I)
-randomString(32);              // 32 chars from the unambiguous set (default)
-randomString(16, ALPHANUMERIC) // pick any charset
+console.log(randomId().length);                    // 12
+console.log(randomCode().length);                  // 6
+console.log(randomString(16, ALPHANUMERIC).length); // 16
 ```
-
-## Built-in charsets
-
-| Export | Set | Use |
-| --- | --- | --- |
-| `ALPHANUMERIC` | `A–Z a–z 0–9` (62) | ids, tokens |
-| `UNAMBIGUOUS` | alphanumeric minus `0 O 1 l I` | default — human-safe |
-| `UPPER_CODE` | upper + digits, unambiguous | invite/redeem codes |
-| `LOWER_CODE` | lower + digits, unambiguous | URL slugs / share IDs |
 
 ## API
 
-- `randomString(length, chars?) => string` — the core; `chars` must have 2–256 characters.
-- `randomId(length = 12) => string` — alphanumeric.
-- `randomCode(length = 6) => string` — uppercase + digits, unambiguous.
+| Export | Meaning |
+| --- | --- |
+| `randomString(length, chars?)` | Draw a string from the supplied alphabet; default unambiguous alphabet. |
+| `randomId(length = 12)` | Use the alphanumeric alphabet. |
+| `randomCode(length = 6)` | Use the uppercase unambiguous alphabet. |
+| `ALPHANUMERIC`, `UNAMBIGUOUS`, `UPPER_CODE`, `LOWER_CODE` | Built-in character sets. |
 
-## How the bias is removed
+The implementation calls `crypto.getRandomValues`, rejects bytes above the largest valid multiple of the alphabet length, and maps accepted bytes to alphabet positions. This removes modulo bias for those positions.
 
-Map a byte `0–255` to a character with `byte % charLen` and the first `256 mod charLen` characters get one extra chance each. So we compute `maxValid = floor(256 / charLen) * charLen` and **reject** any byte `≥ maxValid` before mapping. Every accepted byte then lands on exactly one character with equal probability. The test suite verifies the distribution stays uniform for a deliberately awkward charset size.
+For a custom alphabet, use distinct single-code-unit characters. The implementation checks the length range of 2–256 code units, but does not reject duplicate characters or multi-code-unit symbols. Requested output length must be a non-negative integer. Runtime Web Crypto availability and the chosen length/alphabet determine the supported use; applications retain responsibility for collision handling, expiration and access controls.
 
-## Why this exists
+## Quanta Study and maintenance
 
-Extracted from the production token/ID layer of **[quanta-study.de](https://quanta-study.de)** — the single source of truth for every share ID, invite code and temporary password.
+Maintained by Amos Matzke at [AM Creative Tech UG (haftungsbeschränkt)](https://quanta-study.de/am-creative-tech), the developer of **[Quanta Study — learning from your own materials](https://quanta-study.de/en)**. This repository exposes a focused reusable utility alongside the developer's work on the learning platform; it does not establish how every production identifier is generated.
+
+Use repository Issues for reproducible behavior reports. See `CITATION.cff` for attribution metadata.
 
 ## License
 
-MIT © [Amos Matzke](https://www.linkedin.com/in/amos-matzke-71a73139a) · [quanta-study.de](https://quanta-study.de)
+MIT, as provided in [LICENSE](./LICENSE). The repository software license is separate from Quanta Study's application and online learning content.

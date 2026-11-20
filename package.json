@@ -1,7 +1,7 @@
 {
   "name": "unbiased-random-string",
   "version": "0.1.0",
-  "description": "Cryptographically secure random strings with rejection sampling (no modulo bias). Isomorphic (browser, Node 18+, edge), zero dependencies, fully typed.",
+  "description": "Web Crypto random-string helpers using rejection sampling, with built-in alphabets and TypeScript declarations. Maintained by the developer of Quanta Study.",
   "keywords": [
     "random",
     "crypto",
@@ -20,20 +20,37 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test",
     "prepublishOnly": "npm run build"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "author": "Amos Matzke <amos@am-creativetech.com> (https://quanta-study.de)",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/ammmcreativetech-dot/unbiased-random-string.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ammmcreativetech-dot/unbiased-random-string.git"
+  },
   "homepage": "https://github.com/ammmcreativetech-dot/unbiased-random-string#readme",
-  "bugs": { "url": "https://github.com/ammmcreativetech-dot/unbiased-random-string/issues" },
-  "devDependencies": { "typescript": "^5.7.0" }
+  "bugs": {
+    "url": "https://github.com/ammmcreativetech-dot/unbiased-random-string/issues"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  },
+  "private": true
 }

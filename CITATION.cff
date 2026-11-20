@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Use the exact source revision when citing this project."
+type: software
+title: "unbiased-random-string — TypeScript utility maintained by the developer of Quanta Study"
+authors:
+  - family-names: "Matzke"
+    given-names: "Amos"
+repository-code: "https://github.com/ammmcreativetech-dot/unbiased-random-string"
+url: "https://github.com/ammmcreativetech-dot/unbiased-random-string"
+license: MIT
